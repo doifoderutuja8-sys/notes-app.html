@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; margin:0; padding:20px; }
+    h1 { text-align:center; }
+    .container { max-width:700px; margin:auto; }
+    textarea, input { width:100%; padding:10px; margin-bottom:10px; border-radius:8px; border:1px solid #ccc; }
+    button { padding:10px 15px; border:none; border-radius:8px; background:#007bff; color:white; cursor:pointer; margin-right:5px; }
+    .note { background:white; padding:10px; margin-top:10px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); position:relative; }
+    .actions { position:absolute; top:5px; right:10px; }
+    .actions span { margin-left:10px; cursor:pointer; font-weight:bold; }
+    .delete { color:red; }
+    .edit { color:green; }
+  </style>
+</head>
+<body><div class="container">
+  <h1>📝 Notes App</h1>  <input type="text" id="searchInput" placeholder="Search notes..." onkeyup="displayNotes()">  <textarea id="noteInput" placeholder="Write your note..."></textarea><button onclick="addNote()">Add Note</button>
+
+  <div id="notesContainer"></div>
+</div><script>
+let notes = JSON.parse(localStorage.getItem('notes')) || [];
+let editIndex = null;
+
+function displayNotes() {
+  const container = document.getElementById('notesContainer');
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  container.innerHTML = '';
+
+  notes.forEach((note, index) => {
+    if (!note.toLowerCase().includes(search)) return;
+
+    const noteDiv = document.createElement('div');
+    noteDiv.className = 'note';
+
+    noteDiv.innerHTML = `
+      <div class="actions">
+        <span class="edit" onclick="editNote(${index})">✏️</span>
+        <span class="delete" onclick="deleteNote(${index})">❌</span>
+      </div>
+      <p>${note}</p>
+    `;
+
+    container.appendChild(noteDiv);
+  });
+}
+
+function addNote() {
+  const input = document.getElementById('noteInput');
+  if (input.value.trim() === '') return;
+
+  if (editIndex !== null) {
+    notes[editIndex] = input.value;
+    editIndex = null;
+  } else {
+    notes.push(input.value);
+  }
+
+  localStorage.setItem('notes', JSON.stringify(notes));
+  input.value = '';
+  displayNotes();
+}
+
+function deleteNote(index) {
+  notes.splice(index, 1);
+  localStorage.setItem('notes', JSON.stringify(notes));
+  displayNotes();
+}
+
+function editNote(index) {
+  document.getElementById('noteInput').value = notes[index];
+  editIndex = index;
+}
+
+displayNotes();
+</script></body>
+</html>
